@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080807">
+<title>روون — يجري فتح العالم</title>
+<style>
+html,body{margin:0;min-height:100%;background:#080807;color:#e8d6a7;font-family:Tahoma,Arial,sans-serif}
+body{display:grid;place-items:center;min-height:100vh}
+main{width:min(92vw,620px);padding:32px 24px;text-align:center;border:1px solid rgba(196,157,75,.35);border-radius:18px;background:linear-gradient(145deg,#15120b,#090909);box-shadow:0 18px 80px #000}
+h1{font-size:30px;letter-spacing:4px;color:#d8b568;margin:0 0 12px}
+p{color:#b9a980;line-height:1.9}
+#state{height:3px;background:linear-gradient(90deg,transparent,#c79b48,#f0d58b,transparent);margin:24px auto 0;max-width:300px;animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scaleX(.72)}}
+#error{color:#e7a59a;white-space:pre-wrap;direction:ltr;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>روون</h1>
+<p id="message">تُفتح العتبة… ويُعاد وصل خيوط الشجرة.</p>
+<div id="state"></div>
+<pre id="error"></pre>
+</main>
+<script>
+(async()=>{
+ const paths=["source/roon-v152-01.txt","source/roon-v152-02.txt","source/roon-v152-03.txt","source/roon-v152-04.txt","source/roon-v152-05.txt","source/roon-v152-06.txt"];
+ try{
+  const pieces=await Promise.all(paths.map(async path=>{
+   const response=await fetch('./'+path,{cache:'no-store'});
+   if(!response.ok) throw new Error('تعذر جلب '+path+' ('+response.status+')');
+   return await response.text();
+  }));
+  const source=pieces.join('');
+  if(!source.startsWith('<!DOCTYPE html>')||!source.includes('name="roown-build"')) throw new Error('تعذر التحقق من ملف روون المجمع.');
+  window.__ROOWN_SOURCE_V152__=source;
+  const downloadMarkup='<div class="rt-foot-group" role="group" aria-label="ملف تطوير روون"><a class="bt alt rt-foot-btn" id="rw-source-file-download" href="#" download="Roon_v152_0_0_TreeEngineering.html" title="تنزيل ملف موقع روون الكامل للعمل عليه">تحميل ملف الموقع للتطوير</a></div>';
+  const downloadScript='<script id="roown-source-download-v152">(()=>{const a=document.getElementById("rw-source-file-download");if(!a)return;a.addEventListener("click",e=>{e.preventDefault();const source=window.__ROOWN_SOURCE_V152__;if(!source){alert("تعذر تجهيز ملف المصدر.");return;}const url=URL.createObjectURL(new Blob([source],{type:"text/html;charset=utf-8"}));const d=document.createElement("a");d.href=url;d.download="Roon_v152_0_0_TreeEngineering.html";document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);});})();<\/script>';
+  const footer='</footer>', body='</body>';
+  const f=source.lastIndexOf(footer), b=source.lastIndexOf(body);
+  if(f<0||b<f) throw new Error('لم يتم العثور على موضع التذييل في المصدر.');
+  let html=source.slice(0,f)+downloadMarkup+source.slice(f);
+  const bodyAt=html.lastIndexOf(body);
+  html=html.slice(0,bodyAt)+downloadScript+html.slice(bodyAt);
+  document.open();document.write(html);document.close();
+ }catch(error){
+  document.getElementById('message').textContent='تعذر فتح روون.';
+  document.getElementById('state').style.display='none';
+  document.getElementById('error').textContent=String(error&&error.message||error);
+ }
+})();
+</script>
+</body>
+</html>
